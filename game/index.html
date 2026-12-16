@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Glasshouse Twins — Spot the Difference</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<header id="topbar">
+<div id="title-block">
+<h1>The Glasshouse Twins</h1>
+<p id="level-name">Set 1 · Morning Glass</p>
+</div>
+<div id="hud">
+<div class="hud-pill" id="remaining-pill"><span id="remaining-count">7</span><small>LEFT TO FIND</small></div>
+<div class="hud-pill"><span id="found-count">0/7</span><small>FOUND</small></div>
+<div class="hud-pill" id="timer-pill"><span id="timer">0:00</span><small id="par-label">PAR 2:30</small></div>
+<div class="hud-pill"><span id="score">0</span><small>SCORE</small></div>
+</div>
+</header>
+<div id="par-track"><div id="par-fill"></div></div>
+<p id="message" role="status">Two glasshouses, almost twins. Tap every change you spot — on either picture.</p>
+<section id="panels">
+<figure class="panel-card">
+<figcaption><span class="panel-tag">ORIGINAL</span></figcaption>
+<canvas id="panel-left" width="640" height="480" aria-label="Original glasshouse picture"></canvas>
+</figure>
+<figure class="panel-card">
+<figcaption><span class="panel-tag twin">THE TWIN</span></figcaption>
+<canvas id="panel-right" width="640" height="480" aria-label="Twin glasshouse picture with hidden changes"></canvas>
+</figure>
+</section>
+<nav id="controls">
+<button id="hint-btn" type="button">Hint <span id="hint-count">×3</span></button>
+<button id="restart-btn" type="button">Restart set</button>
+<div id="level-dots" role="group" aria-label="Choose set"></div>
+<button id="mute-btn" type="button" aria-pressed="false">Sound on</button>
+</nav>
+<p id="keys-help">Mouse / touch: tap a difference &nbsp;·&nbsp; Keys: arrows + Enter aim, H hint, R restart, 1–4 change set &nbsp;·&nbsp; Wrong tap: +3s</p>
+<div id="win-overlay" hidden>
+<div id="win-card">
+<h2 id="win-title">Set complete!</h2>
+<div id="win-stars" aria-label="Stars earned">★★★</div>
+<p id="win-stats"></p>
+<p id="win-found-list"></p>
+<div id="win-buttons">
+<button id="win-replay" type="button">Replay set</button>
+<button id="win-next" type="button">Next set →</button>
+</div>
+</div>
+</div>
+</main>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
