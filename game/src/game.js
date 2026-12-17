@@ -1,9 +1,12 @@
-// Game state and input for The Glasshouse Twins.
+// Game state, HUD and judging for The Glasshouse Twins.
+// Pointer/keyboard aiming lives in input.js; screenshot staging in shots.js.
 // Tap either panel: a hit rings the difference on BOTH pictures, a miss
 // costs three seconds. Hints pulse one unfound spot, then cool down.
 import { LEVELS, PANEL_W, PANEL_H, diffsForLevel } from './levels.js';
 import { drawScene } from './scene.js';
 import { playFound, playWrong, playHint, playWin, toggleMute } from './audio.js';
+import { attachInput } from './input.js';
+import { stageScreenshotPreset } from './shots.js';
 
 const leftCanvas = document.getElementById('panel-left');
 const rightCanvas = document.getElementById('panel-right');
@@ -16,6 +19,8 @@ timerPill: document.getElementById('timer-pill'),
 parLabel: document.getElementById('par-label'),
 parFill: document.getElementById('par-fill'),
 score: document.getElementById('score'),
+streak: document.getElementById('streak'),
+streakPill: document.getElementById('streak-pill'),
 message: document.getElementById('message'),
 hintBtn: document.getElementById('hint-btn'),
 hintCount: document.getElementById('hint-count'),
@@ -118,6 +123,8 @@ els.remaining.textContent = String(remainingCount());
 els.found.textContent = state.foundIds.size + '/' + state.diffs.length;
 els.timer.textContent = fmtTime(state.elapsed);
 els.score.textContent = String(state.won ? state.totalScore : state.totalScore + state.score);
+els.streak.textContent = '×' + Math.max(1, state.combo);
+els.streakPill.className = 'hud-pill' + (state.combo >= 2 ? ' hot' : '');
 els.hintCount.textContent = '×' + state.hintsLeft;
 const par = LEVELS[state.level].parSeconds;
 const frac = Math.max(0, 1 - state.elapsed / par);
@@ -235,17 +242,6 @@ setMessage('Not a change — that one matches. +3 seconds.');
 updateHud();
 }
 
-function canvasTap(canvas, isRight) {
-return (event) => {
-const rect = canvas.getBoundingClientRect();
-const x = ((event.clientX - rect.left) / rect.width) * PANEL_W;
-const y = ((event.clientY - rect.top) / rect.height) * PANEL_H;
-state.crosshair = null;
-registerTap(x, y, isRight, canvas);
-};
-}
-leftCanvas.addEventListener('pointerdown', canvasTap(leftCanvas, false));
-rightCanvas.addEventListener('pointerdown', canvasTap(rightCanvas, true));
 
 function useHint() {
 const now = performance.now();
@@ -300,65 +296,11 @@ els.winReplay.addEventListener('click', () => startLevel(state.level));
 els.winNext.addEventListener('click', () =>
 startLevel((state.level + 1) % LEVELS.length));
 
-document.addEventListener('keydown', (event) => {
-const key = event.key.toLowerCase();
-if (key === 'h') { useHint(); return; }
-if (key === 'r') { startLevel(state.level); return; }
-if (key >= '1' && key <= String(LEVELS.length)) { startLevel(Number(key) - 1); return; }
-if (key === 'n' && state.won) { startLevel((state.level + 1) % LEVELS.length); return; }
-const step = event.shiftKey ? 42 : 18;
-if (!state.crosshair) state.crosshair = { x: PANEL_W / 2, y: PANEL_H / 2 };
-const ch = state.crosshair;
-if (event.key === 'ArrowLeft') ch.x = Math.max(0, ch.x - step);
-else if (event.key === 'ArrowRight') ch.x = Math.min(PANEL_W, ch.x + step);
-else if (event.key === 'ArrowUp') ch.y = Math.max(0, ch.y - step);
-else if (event.key === 'ArrowDown') ch.y = Math.min(PANEL_H, ch.y + step);
-else if (event.key === 'Enter' || event.key === ' ') {
-registerTap(ch.x, ch.y, true, rightCanvas);
-} else return;
-event.preventDefault();
+attachInput({
+state, leftCanvas, rightCanvas,
+levelCount: LEVELS.length,
+registerTap, useHint, startLevel,
 });
 
-// Screenshot presets: #shot1..#shot4 stage a real mid-game moment so the
-// maker's screenshots show the game exactly as it plays.
-function stageScreenshotPreset() {
-const match = location.hash.match(/^#shot([1-4])$/);
-if (!match) return false;
-const preset = Number(match[1]);
-const now = performance.now();
-const findSome = (n) => {
-state.diffs.slice(0, n).forEach((d, i) => {
-state.foundIds.add(d.id);
-state.foundAt.set(d.id, now - 900 - i * 120);
-});
-state.score = n * 125;
-};
-if (preset === 1) {
-startLevel(0); findSome(3);
-state.elapsed = 74; state.startedAt = now - 74000;
-setMessage('Found it! The clock tells a new time. +125 — 4 to go.');
-} else if (preset === 2) {
-startLevel(2); findSome(4);
-state.elapsed = 132; state.startedAt = now - 132000;
-setMessage('Dusk light hides things well. 5 still out there…');
-} else if (preset === 3) {
-startLevel(1); findSome(6);
-state.elapsed = 158; state.startedAt = now - 158000;
-state.hintsLeft = 2;
-state.hintDiff = state.diffs[6];
-state.hintUntil = now + 60000;
-setMessage('The golden ring is circling one change… (−40)');
-} else {
-startLevel(3); findSome(state.diffs.length);
-state.elapsed = 196; state.startedAt = now - 196000;
-state.mistakes = 1;
-winLevel();
-els.winOverlay.hidden = false;
-}
-state.running = preset !== 4;
-updateHud();
-return true;
-}
-
-if (!stageScreenshotPreset()) startLevel(0);
+if (!stageScreenshotPreset({ state, els, startLevel, setMessage, updateHud, winLevel })) startLevel(0);
 requestAnimationFrame(frame);

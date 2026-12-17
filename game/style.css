@@ -29,6 +29,8 @@ border-radius: 14px; padding: 6px 14px 5px; text-align: center; min-width: 86px;
 #remaining-pill span { font-size: 32px; }
 #remaining-pill small { color: #ffe9b0; }
 #timer-pill.over span { color: #ff9e8a; }
+#streak-pill.hot { background: #d94f6b; border-color: #ffd94d; }
+#streak-pill.hot small { color: #ffe9b0; }
 #par-track {
 height: 10px; border-radius: 6px; margin: 12px 0 4px;
 background: rgba(0,0,0,0.35); overflow: hidden;
